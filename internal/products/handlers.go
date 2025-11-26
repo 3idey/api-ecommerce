@@ -18,14 +18,22 @@ func NewHandler(service Service) *handler {
 }
 func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
 
-	err := h.service.ListProducts(r.Context())
+	products, err := h.service.ListProducts(r.Context())
 	if err != nil {
 		log.Println(err)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	products := struct {
-		Products []string `json:"products"`
-	}{}
+
 	json.Write(w, products, http.StatusOK)
+}
+func (h *handler) FindProductByID(w http.ResponseWriter, r *http.Request, id int64) {
+	product, err := h.service.FindProductByID(r.Context(), id)
+	if err != nil {
+		log.Println(err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.Write(w, product, http.StatusOK)
 }

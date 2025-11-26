@@ -3,11 +3,14 @@ package main
 import (
 	"log"
 	"net/http"
+	"strconv"
 	"time"
 
+	repo "github.com/3idey/ecom/internal/adapters/psql/sqlc"
 	"github.com/3idey/ecom/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/jackc/pgx/v5"
 )
 
 func (app *application) mount() http.Handler {
@@ -22,10 +25,19 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("all good"))
 	})
-	productService := products.NewService()
+	productService := products.NewService(repo.New(app.db))
 	productHandler := products.NewHandler(productService)
 	r.Get("/products", productHandler.ListProducts)
+	r.Get("/products/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := chi.URLParam(r, "id")
 
+		idInt64, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			http.Error(w, "invalid product id", http.StatusBadRequest)
+			return
+		}
+		productHandler.FindProductByID(w, r, idInt64)
+	})
 	return r
 }
 func (app *application) run(h http.Handler) error {
@@ -43,6 +55,7 @@ func (app *application) run(h http.Handler) error {
 
 type application struct {
 	config config
+	db     *pgx.Conn
 }
 type config struct {
 	addr string
