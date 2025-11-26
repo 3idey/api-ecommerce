@@ -7,6 +7,7 @@ import (
 	"time"
 
 	repo "github.com/3idey/ecom/internal/adapters/psql/sqlc"
+	"github.com/3idey/ecom/internal/orders"
 	"github.com/3idey/ecom/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -38,8 +39,9 @@ func (app *application) mount() http.Handler {
 		}
 		productHandler.FindProductByID(w, r, idInt64)
 	})
-	orderHandler := orders.NewHandler(nil)
-	r.Post("/orders", orderHandler.PlaceOrder)
+	orderHandler := orders.NewHandler(orders.NewService(repo.New(app.db), app.db))
+	r.Get("/orders", orderHandler.ListOrders)
+	r.Post("/order", orderHandler.PlaceOrder)
 	return r
 }
 func (app *application) run(h http.Handler) error {
