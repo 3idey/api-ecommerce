@@ -38,6 +38,8 @@ func (app *application) mount() http.Handler {
 		}
 		productHandler.FindProductByID(w, r, idInt64)
 	})
+	orderHandler := orders.NewHandler(nil)
+	r.Post("/orders", orderHandler.PlaceOrder)
 	return r
 }
 func (app *application) run(h http.Handler) error {
