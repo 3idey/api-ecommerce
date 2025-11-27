@@ -77,3 +77,11 @@ func (s *svc) ListOrders(ctx context.Context) ([]repo.Order, error) {
 	}
 	return orders, nil
 }
+
+func (s *svc) FindOrderByID(ctx context.Context, id int64) (repo.Order, error) {
+	return s.repo.FindOrderByID(ctx, id)
+}
+
+func (s *svc) DeleteOrder(ctx context.Context, id int64) (repo.Order, error) {
+	return s.repo.DeleteOrder(ctx, id)
+}

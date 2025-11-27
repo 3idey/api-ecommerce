@@ -19,4 +19,6 @@ type createOrderParams struct {
 type Service interface {
 	PlaceOrder(ctx context.Context, tempOrder createOrderParams) (repo.Order, error)
 	ListOrders(ctx context.Context) ([]repo.Order, error)
+	FindOrderByID(ctx context.Context, id int64) (repo.Order, error)
+	DeleteOrder(ctx context.Context, id int64) (repo.Order, error)
 }

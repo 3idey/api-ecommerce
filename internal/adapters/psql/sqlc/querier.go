@@ -9,11 +9,16 @@ import (
 )
 
 type Querier interface {
+	AddProduct(ctx context.Context, arg AddProductParams) (Product, error)
 	CreateOrder(ctx context.Context, customerID int64) (Order, error)
 	CreateOrderItem(ctx context.Context, arg CreateOrderItemParams) (OrderItem, error)
+	DeleteOrder(ctx context.Context, id int64) (Order, error)
+	DeleteProduct(ctx context.Context, id int64) (Product, error)
+	FindOrderByID(ctx context.Context, id int64) (Order, error)
 	FindProductByID(ctx context.Context, id int64) (Product, error)
 	ListOrders(ctx context.Context) ([]ListOrdersRow, error)
 	ListProducts(ctx context.Context) ([]Product, error)
+	UpdateProduct(ctx context.Context, arg UpdateProductParams) (Product, error)
 }
 
 var _ Querier = (*Queries)(nil)

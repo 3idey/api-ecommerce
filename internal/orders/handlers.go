@@ -3,8 +3,10 @@ package orders
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/3idey/ecom/internal/json"
+	"github.com/go-chi/chi/v5"
 )
 
 type handler struct {
@@ -44,4 +46,38 @@ func (h *handler) PlaceOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	h.service.PlaceOrder(r.Context(), tempOrder)
 	json.Write(w, createdOrder, http.StatusOK)
+}
+func (h *handler) FindOrderByID(w http.ResponseWriter, r *http.Request) {
+	idStr := chi.URLParam(r, "id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		http.Error(w, "invalid order id", http.StatusBadRequest)
+		return
+	}
+
+	order, err := h.service.FindOrderByID(r.Context(), id)
+	if err != nil {
+		log.Println(err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.Write(w, order, http.StatusOK)
+}
+func (h *handler) DeleteOrder(w http.ResponseWriter, r *http.Request) {
+	idStr := chi.URLParam(r, "id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		http.Error(w, "invalid order id", http.StatusBadRequest)
+		return
+	}
+
+	order, err := h.service.DeleteOrder(r.Context(), id)
+	if err != nil {
+		log.Println(err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.Write(w, order, http.StatusOK)
 }

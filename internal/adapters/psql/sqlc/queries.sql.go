@@ -11,6 +11,30 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const addProduct = `-- name: AddProduct :one
+INSERT INTO products(name, price_in_cents)
+VALUES ($1, $2)
+RETURNING id, name, price_in_cents, quantity, created_at
+`
+
+type AddProductParams struct {
+	Name         string `json:"name"`
+	PriceInCents int32  `json:"price_in_cents"`
+}
+
+func (q *Queries) AddProduct(ctx context.Context, arg AddProductParams) (Product, error) {
+	row := q.db.QueryRow(ctx, addProduct, arg.Name, arg.PriceInCents)
+	var i Product
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PriceInCents,
+		&i.Quantity,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createOrder = `-- name: CreateOrder :one
 INSERT INTO orders(customer_id)
 VALUES ($1)
@@ -55,6 +79,51 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 	return i, err
 }
 
+const deleteOrder = `-- name: DeleteOrder :one
+DELETE FROM orders
+WHERE id = $1
+RETURNING id, customer_id, created_at
+`
+
+func (q *Queries) DeleteOrder(ctx context.Context, id int64) (Order, error) {
+	row := q.db.QueryRow(ctx, deleteOrder, id)
+	var i Order
+	err := row.Scan(&i.ID, &i.CustomerID, &i.CreatedAt)
+	return i, err
+}
+
+const deleteProduct = `-- name: DeleteProduct :one
+DELETE FROM products
+WHERE id = $1
+RETURNING id, name, price_in_cents, quantity, created_at
+`
+
+func (q *Queries) DeleteProduct(ctx context.Context, id int64) (Product, error) {
+	row := q.db.QueryRow(ctx, deleteProduct, id)
+	var i Product
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PriceInCents,
+		&i.Quantity,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const findOrderByID = `-- name: FindOrderByID :one
+SELECT id, customer_id, created_at
+FROM orders
+WHERE id = $1
+`
+
+func (q *Queries) FindOrderByID(ctx context.Context, id int64) (Order, error) {
+	row := q.db.QueryRow(ctx, findOrderByID, id)
+	var i Order
+	err := row.Scan(&i.ID, &i.CustomerID, &i.CreatedAt)
+	return i, err
+}
+
 const findProductByID = `-- name: FindProductByID :one
 SELECT id, name, price_in_cents, quantity, created_at
 FROM products
@@ -77,12 +146,12 @@ func (q *Queries) FindProductByID(ctx context.Context, id int64) (Product, error
 const listOrders = `-- name: ListOrders :many
 SELECT orders.id, customer_id, created_at, order_items.id, order_id, product_id, quantity, price_in_cents
 FROM orders
-    FULL JOIN order_items ON orders.id = order_items.order_id
+    LEFT JOIN order_items ON orders.id = order_items.order_id
 `
 
 type ListOrdersRow struct {
-	ID           pgtype.Int8      `json:"id"`
-	CustomerID   pgtype.Int8      `json:"customer_id"`
+	ID           int64            `json:"id"`
+	CustomerID   int64            `json:"customer_id"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 	ID_2         pgtype.Int8      `json:"id_2"`
 	OrderID      pgtype.Int8      `json:"order_id"`
@@ -149,4 +218,31 @@ func (q *Queries) ListProducts(ctx context.Context) ([]Product, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateProduct = `-- name: UpdateProduct :one
+UPDATE products
+SET name = $2,
+    price_in_cents = $3
+WHERE id = $1
+RETURNING id, name, price_in_cents, quantity, created_at
+`
+
+type UpdateProductParams struct {
+	ID           int64  `json:"id"`
+	Name         string `json:"name"`
+	PriceInCents int32  `json:"price_in_cents"`
+}
+
+func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (Product, error) {
+	row := q.db.QueryRow(ctx, updateProduct, arg.ID, arg.Name, arg.PriceInCents)
+	var i Product
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PriceInCents,
+		&i.Quantity,
+		&i.CreatedAt,
+	)
+	return i, err
 }

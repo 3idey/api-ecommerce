@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 	"net/http"
-	"strconv"
 	"time"
 
 	repo "github.com/3idey/ecom/internal/adapters/psql/sqlc"
@@ -26,22 +25,20 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("all good"))
 	})
+	// products
 	productService := products.NewService(repo.New(app.db))
 	productHandler := products.NewHandler(productService)
 	r.Get("/products", productHandler.ListProducts)
-	r.Get("/products/{id}", func(w http.ResponseWriter, r *http.Request) {
-		id := chi.URLParam(r, "id")
-
-		idInt64, err := strconv.ParseInt(id, 10, 64)
-		if err != nil {
-			http.Error(w, "invalid product id", http.StatusBadRequest)
-			return
-		}
-		productHandler.FindProductByID(w, r, idInt64)
-	})
+	r.Get("/products/{id}", productHandler.FindProductByID)
+	r.Post("/products", productHandler.AddProduct)
+	r.Put("/products/{id}", productHandler.UpdateProduct)
+	r.Delete("/products/{id}", productHandler.DeleteProduct)
+	// orders
 	orderHandler := orders.NewHandler(orders.NewService(repo.New(app.db), app.db))
 	r.Get("/orders", orderHandler.ListOrders)
 	r.Post("/order", orderHandler.PlaceOrder)
+	r.Get("/orders/{id}", orderHandler.FindOrderByID)
+	r.Delete("/orders/{id}", orderHandler.DeleteOrder)
 	return r
 }
 func (app *application) run(h http.Handler) error {
