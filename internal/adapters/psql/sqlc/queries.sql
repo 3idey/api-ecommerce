@@ -40,8 +40,8 @@ DELETE FROM orders
 WHERE id = $1
 RETURNING *;
 -- name: CreateUser :one
-INSERT INTO users(username, email, password)
-VALUES ($1, $2, $3)
+INSERT INTO users(username, email, password, is_admin)
+VALUES ($1, $2, $3, $4)
 RETURNING *;
 -- name: FindUserByID :one
 SELECT *

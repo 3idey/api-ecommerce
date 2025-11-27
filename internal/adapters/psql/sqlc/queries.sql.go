@@ -80,8 +80,8 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 }
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users(username, email, password)
-VALUES ($1, $2, $3)
+INSERT INTO users(username, email, password, is_admin)
+VALUES ($1, $2, $3, $4)
 RETURNING id, username, email, password, is_admin, created_at, updated_at
 `
 
@@ -89,10 +89,16 @@ type CreateUserParams struct {
 	Username string `json:"username"`
 	Email    string `json:"email"`
 	Password string `json:"password"`
+	IsAdmin  bool   `json:"is_admin"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.Username, arg.Email, arg.Password)
+	row := q.db.QueryRow(ctx, createUser,
+		arg.Username,
+		arg.Email,
+		arg.Password,
+		arg.IsAdmin,
+	)
 	var i User
 	err := row.Scan(
 		&i.ID,
