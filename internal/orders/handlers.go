@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/3idey/ecom/internal/auth"
 	"github.com/3idey/ecom/internal/json"
 	"github.com/go-chi/chi/v5"
 )
@@ -31,6 +32,12 @@ func (h *handler) ListOrders(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handler) PlaceOrder(w http.ResponseWriter, r *http.Request) {
+	_, ok := auth.GetUserID(r)
+	if !ok {
+		http.Error(w, "user id not found in context", http.StatusInternalServerError)
+		return
+	}
+
 	var tempOrder createOrderParams
 	if err := json.Read(r, &tempOrder); err != nil {
 		log.Println(err)
@@ -69,6 +76,12 @@ func (h *handler) DeleteOrder(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		http.Error(w, "invalid order id", http.StatusBadRequest)
+		return
+	}
+
+	_, ok := auth.GetUserID(r)
+	if !ok {
+		http.Error(w, "user id not found in context", http.StatusInternalServerError)
 		return
 	}
 
