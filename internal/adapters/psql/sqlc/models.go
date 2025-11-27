@@ -29,3 +29,13 @@ type Product struct {
 	Quantity     int32            `json:"quantity"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 }
+
+type User struct {
+	ID        int64            `json:"id"`
+	Username  string           `json:"username"`
+	Email     string           `json:"email"`
+	Password  string           `json:"password"`
+	IsAdmin   bool             `json:"is_admin"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
+	UpdatedAt pgtype.Timestamp `json:"updated_at"`
+}

@@ -6,8 +6,10 @@ import (
 	"time"
 
 	repo "github.com/3idey/ecom/internal/adapters/psql/sqlc"
+	"github.com/3idey/ecom/internal/auth"
 	"github.com/3idey/ecom/internal/orders"
 	"github.com/3idey/ecom/internal/products"
+	"github.com/3idey/ecom/internal/users"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5"
@@ -25,22 +27,43 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("all good"))
 	})
-	// products
+
+	// Users (auth)
+	userService := users.NewService(repo.New(app.db))
+	userHandler := users.NewHandler(userService)
+	r.Post("/register", userHandler.CreateUser)
+	r.Post("/login", userHandler.Login)
+
+	// Products
 	productService := products.NewService(repo.New(app.db))
 	productHandler := products.NewHandler(productService)
 	r.Get("/products", productHandler.ListProducts)
 	r.Get("/products/{id}", productHandler.FindProductByID)
-	r.Post("/products", productHandler.AddProduct)
-	r.Put("/products/{id}", productHandler.UpdateProduct)
-	r.Delete("/products/{id}", productHandler.DeleteProduct)
-	// orders
+
+	// Protected product routes (admin only)
+	r.Group(func(r chi.Router) {
+		r.Use(auth.Middleware)
+		r.Use(auth.AdminOnly)
+		r.Post("/products", productHandler.AddProduct)
+		r.Put("/products/{id}", productHandler.UpdateProduct)
+		r.Delete("/products/{id}", productHandler.DeleteProduct)
+	})
+
+	// Orders
 	orderHandler := orders.NewHandler(orders.NewService(repo.New(app.db), app.db))
 	r.Get("/orders", orderHandler.ListOrders)
-	r.Post("/order", orderHandler.PlaceOrder)
 	r.Get("/orders/{id}", orderHandler.FindOrderByID)
-	r.Delete("/orders/{id}", orderHandler.DeleteOrder)
+
+	// Protected order routes (authenticated users)
+	r.Group(func(r chi.Router) {
+		r.Use(auth.Middleware)
+		r.Post("/order", orderHandler.PlaceOrder)
+		r.Delete("/orders/{id}", orderHandler.DeleteOrder)
+	})
+
 	return r
 }
+
 func (app *application) run(h http.Handler) error {
 	srv := &http.Server{
 		Addr:         app.config.addr,

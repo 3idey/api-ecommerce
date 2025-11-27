@@ -12,13 +12,18 @@ type Querier interface {
 	AddProduct(ctx context.Context, arg AddProductParams) (Product, error)
 	CreateOrder(ctx context.Context, customerID int64) (Order, error)
 	CreateOrderItem(ctx context.Context, arg CreateOrderItemParams) (OrderItem, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteOrder(ctx context.Context, id int64) (Order, error)
 	DeleteProduct(ctx context.Context, id int64) (Product, error)
+	DeleteUser(ctx context.Context, id int64) (User, error)
 	FindOrderByID(ctx context.Context, id int64) (Order, error)
 	FindProductByID(ctx context.Context, id int64) (Product, error)
+	FindUserByEmail(ctx context.Context, email string) (User, error)
+	FindUserByID(ctx context.Context, id int64) (User, error)
 	ListOrders(ctx context.Context) ([]ListOrdersRow, error)
 	ListProducts(ctx context.Context) ([]Product, error)
 	UpdateProduct(ctx context.Context, arg UpdateProductParams) (Product, error)
+	UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error)
 }
 
 var _ Querier = (*Queries)(nil)

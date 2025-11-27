@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	repo "github.com/3idey/ecom/internal/adapters/psql/sqlc"
+	"github.com/3idey/ecom/internal/auth"
 	"github.com/3idey/ecom/internal/json"
 	"github.com/go-chi/chi/v5"
 )
@@ -50,6 +51,17 @@ func (h *handler) FindProductByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handler) AddProduct(w http.ResponseWriter, r *http.Request) {
+
+	_, ok := auth.GetUserID(r)
+	if !ok {
+		http.Error(w, "user id not found in context", http.StatusInternalServerError)
+		return
+	}
+	if !auth.IsAdmin(r) {
+		http.Error(w, "admin access required", http.StatusForbidden)
+		return
+	}
+
 	var product repo.Product
 	err := json.Read(r, &product)
 	if err != nil {
@@ -76,6 +88,15 @@ func (h *handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	_, ok := auth.GetUserID(r)
+	if !ok {
+		http.Error(w, "user id not found in context", http.StatusInternalServerError)
+		return
+	}
+	if !auth.IsAdmin(r) {
+		http.Error(w, "admin access required", http.StatusForbidden)
+		return
+	}
 	var product repo.Product
 	err = json.Read(r, &product)
 	if err != nil {
@@ -101,6 +122,15 @@ func (h *handler) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	_, ok := auth.GetUserID(r)
+	if !ok {
+		http.Error(w, "user id not found in context", http.StatusInternalServerError)
+		return
+	}
+	if !auth.IsAdmin(r) {
+		http.Error(w, "admin access required", http.StatusForbidden)
+		return
+	}
 	product, err := h.service.DeleteProduct(r.Context(), id)
 	if err != nil {
 		log.Println(err)

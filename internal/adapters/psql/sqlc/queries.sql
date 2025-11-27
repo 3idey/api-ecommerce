@@ -39,3 +39,26 @@ WHERE id = $1;
 DELETE FROM orders
 WHERE id = $1
 RETURNING *;
+-- name: CreateUser :one
+INSERT INTO users(username, email, password)
+VALUES ($1, $2, $3)
+RETURNING *;
+-- name: FindUserByID :one
+SELECT *
+FROM users
+WHERE id = $1;
+-- name: FindUserByEmail :one
+SELECT *
+FROM users
+WHERE email = $1;
+-- name: UpdateUser :one
+UPDATE users
+SET username = $2,
+    email = $3,
+    password = $4
+WHERE id = $1
+RETURNING *;
+-- name: DeleteUser :one
+DELETE FROM users
+WHERE id = $1
+RETURNING *;
