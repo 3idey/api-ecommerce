@@ -1,3 +1,35 @@
 # Binaries for programs and plugins
 test_auth.sh
+# binaries
+*.exe
+*.out
+*.bin
+api_e
+
+# env files
 .env
+*.env
+
+# vendor (unless needed)
+vendor/
+
+# logs
+*.log
+logs/
+
+# IDE 
+.vscode/
+.idea/
+
+# temp
+*.tmp
+*.cache
+*.bak
+
+# OS
+.DS_Store
+
+# Database dumps
+*.db
+*.sqlite
+*.sqlc.db
