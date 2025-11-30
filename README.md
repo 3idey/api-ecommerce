@@ -46,19 +46,8 @@ go mod tidy
 go install github.com/pressly/goose/v3/cmd/goose@latest
 ```
 
-### 4. Set Environment Variables
 
-Create a `.env` file or export variables:
-
-```bash
-# Database connection string
-export GOOSE_DBSTRING="host=127.0.0.1 port=5432 user=postgres password=postgres dbname=ecom sslmode=disable"
-
-# JWT secret (minimum 32 characters)
-export JWT_SECRET="your-super-secret-jwt-key-min-32-characters-long"
-```
-
-### 5. Run Database Migrations
+### 4. Run Database Migrations
 
 ```bash
 
@@ -67,8 +56,8 @@ export JWT_SECRET="your-super-secret-jwt-key-min-32-characters-long"
 goose -dir ./internal/adapters/psql/migrations postgres "$GOOSE_DBSTRING" up
 ```
 
-### 6. Seed Database (Optional)
-
+### 5. Seed Database (Optional)
+  
 Add some test data:
 
 ```bash
@@ -84,14 +73,14 @@ SELECT * FROM products;
 EOF
 ```
 
-### 7. Build and Run the Server
+### 6. Build and Run the Server
 
 ```bash
 # run directly without building
 go run cmd/*.go
 ```
 
-### 8. Verify Server is Running
+### 7. Verify Server is Running
 
 ```bash
 # Health check
